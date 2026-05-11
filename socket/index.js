@@ -30,6 +30,7 @@ const {
   SC_LOBBY_DISCONNECTED,
   SC_LOBBY_CHAT,
   CS_LOBBY_CHAT,
+  CS_JOIN_ROOM,
 } = require('../core/actions');
 const config = require('../config');
 
@@ -94,6 +95,19 @@ const init = (socket, io) => {
       io.to(gameId).emit(SC_LOBBY_CHAT, { text, userInfo });
     } catch (error) {
       logger.error('Error in CS_LOBBY_CHAT:', error);
+    }
+  });
+
+  socket.on(CS_JOIN_ROOM, ({ roomId }) => {
+    try {
+      if (!roomId) {
+        logger.warn('CS_JOIN_ROOM called without roomId');
+        return;
+      }
+      socket.join(roomId);
+      logger.socket(CS_JOIN_ROOM, { roomId, socketId: socket.id });
+    } catch (error) {
+      logger.error('Error in CS_JOIN_ROOM:', error);
     }
   });
 
